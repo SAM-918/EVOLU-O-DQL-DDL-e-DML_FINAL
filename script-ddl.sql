@@ -78,3 +78,21 @@ CREATE TABLE Multa (
     status_pagamento VARCHAR(20) DEFAULT 'Pendente',
     FOREIGN KEY (id_emprestimo) REFERENCES Emprestimo(id_emprestimo)
 );
+
+-- ==============================================================================
+-- ETAPA 1: EVOLUÇÃO DA ESTRUTURA DO BANCO NOOOVA ATUALIZAÇÃO 
+-- ==============================================================================
+
+-- 1.1. Evolução da tabela USUARIO: Adicionar coluna 'ativo' e ampliar telefone.
+-- Regra de Negócio: O sistema agora precisa saber se o usuário está ativo para fazer empréstimos. 
+-- Além disso, o campo telefone era pequeno para números com DDD e 9 dígitos.
+ALTER TABLE Usuario 
+    ADD COLUMN ativo BOOLEAN NOT NULL DEFAULT TRUE,
+    MODIFY COLUMN telefone VARCHAR(20);
+
+-- 1.2. Evolução da tabela EMPRESTIMO: Adicionar coluna 'observacao' e alterar status.
+-- Regra de Negócio: Os bibliotecários precisam registrar anotações sobre devoluções (ex: livro rasgado)
+-- e o campo de status precisa aceitar valores maiores.
+ALTER TABLE Emprestimo 
+    ADD COLUMN observacao VARCHAR(255) DEFAULT 'Sem observações',
+    MODIFY COLUMN status VARCHAR(30) NOT NULL DEFAULT 'Ativo';
