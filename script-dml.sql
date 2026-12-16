@@ -106,46 +106,27 @@ INSERT INTO Multa (id_multa, id_emprestimo, valor, data_geracao, status_pagament
 (4, 4, 4.00, '2023-03-03', 'Pendente'),
 (5, 5, 0.00, '2023-02-21', 'Isento'); -- Carla devolveu no prazo, multa zerada por garantia de sistema.
 
--- ==============================================================================
--- ETAPA 2: SANEAMENTO DE DADOS E CORREÇÕES OPERACIONAIS
--- ==============================================================================
+-- Cenário 5 — Auditoria e Atualização Cadastral/Operacional.
 
--- ------------------------------------------------------------------------------
--- Cenário X — Auditoria e Atualização Cadastral/Operacional (UPDATES)
--- -- Com base na investigação anterior (script-dql.sql), vamos corrigir dados
--- -- de 8 registros.
--- ------------------------------------------------------------------------------
+-- Padronizar o DDD nos telefones dos usuários e das editoras.
+UPDATE Usuario SET telefone = '(11) 99999-1111' WHERE id_usuario = 1;
+UPDATE Usuario SET telefone = '(11) 99999-2222' WHERE id_usuario = 2;
+UPDATE Editora SET telefone_contato = '(11) 5555-1000' WHERE id_editora = 1;
+UPDATE Editora SET telefone_contato = '(11) 5555-2000' WHERE id_editora = 2;
 
--- 1 e 2. Atualizando usuários (Usuário 1 e 2) para preencher a nova coluna 'ativo' e corrigir dados
-UPDATE Usuario SET ativo = FALSE, telefone = '11-99999-1111' WHERE id_usuario = 1; -- José Silva
-UPDATE Usuario SET ativo = TRUE,  telefone = '11-99999-2222' WHERE id_usuario = 2; -- Maria Oliveira
+-- Os quatro empréstimos venceram sem devolução registrada.
+UPDATE Emprestimo SET status = 'Atrasado' WHERE id_emprestimo = 1;
+UPDATE Emprestimo SET status = 'Atrasado' WHERE id_emprestimo = 2;
+UPDATE Emprestimo SET status = 'Atrasado' WHERE id_emprestimo = 3;
+UPDATE Emprestimo SET status = 'Atrasado' WHERE id_emprestimo = 4;
 
--- 3 e 4. Corrigindo dados de livros (Livro 1 e 2): ajustando ano e ISBN
-UPDATE Livro SET ano_publicacao = 1965, isbn = '978-8576573006' WHERE id_livro = 1; -- Duna
-UPDATE Livro SET ano_publicacao = 1813, isbn = '978-8572327869' WHERE id_livro = 2; -- Orgulho...
+-- Simulação de cobrança duplicada. As multas 6, 7 e 8 são cópias das originais 1, 2 e 3.
+INSERT INTO Multa (id_multa, id_emprestimo, valor, data_geracao, status_pagamento) VALUES
+(6, 1, 5.50, '2023-02-28', 'Pendente'),
+(7, 2, 2.00, '2023-03-01', 'Pago'),
+(8, 3, 1.50, '2023-03-02', 'Pendente');
 
--- 5. Corrigindo status de empréstimo (Empréstimo 1) que estava pendente mas já foi resolvido
-UPDATE Emprestimo SET status = 'Devolvido', observacao = 'Devolvido com atraso, mas em bom estado.' WHERE id_emprestimo = 1;
-
--- 6 e 7. Atualizando multas (Multas 1 e 2): pagamento em dia e ajuste de valor
-UPDATE Multa SET valor = 5.50, status_pagamento = 'Pago' WHERE id_multa = 1;
-UPDATE Multa SET valor = 2.00, status_pagamento = 'Pago' WHERE id_multa = 2;
-
--- 8. Corrigindo dado do funcionário (Funcionário 5): cargo
-UPDATE Funcionario SET cargo = 'Auxiliar de Biblioteca' WHERE id_funcionario = 5;
-
--- ------------------------------------------------------------------------------
--- Cenário Y — Expurgo de Registros Inválidos (DELETES)
--- -- Removeremos 3 registros que foram cadastrados por engano.
--- -- ATENÇÃO: Como o Empréstimo depende de Livro e Usuário, e Multa depende de Empréstimo,
--- -- a ordem de exclusão deve ser: Multa -> Empréstimo -> Livro/Usuário.
--- ------------------------------------------------------------------------------
-
--- 1. Excluir a multa 5 (Isento) que foi gerada por erro de sistema.
-DELETE FROM Multa WHERE id_multa = 5;
-
--- 2. Excluir o empréstimo 5 (Carla) que foi um teste de homologação.
-DELETE FROM Emprestimo WHERE id_emprestimo = 5;
-
--- 3. Excluir o livro 5 (Use a Cabeça! Java) que nunca foi usado e foi cadastrado como teste.
-DELETE FROM Livro WHERE id_livro = 5;
+-- Cenário 6 — Expurgo de Registros Inválidos.
+DELETE FROM Multa WHERE id_multa = 6 AND id_emprestimo = 1;
+DELETE FROM Multa WHERE id_multa = 7 AND id_emprestimo = 2;
+DELETE FROM Multa WHERE id_multa = 8 AND id_emprestimo = 3;
